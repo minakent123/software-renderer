@@ -13,7 +13,7 @@ fi
 declare -a filesToFormat=()
 while IFS= read -r file; do
     filesToFormat+=("${REPO_ROOT}/${file}")
-done < <(cd "${REPO_ROOT}" && rg --files src -g '*.c' -g '*.cc' -g '*.cpp' -g '*.h' -g '*.hpp')
+done < <(cd "${REPO_ROOT}" && find src -type f \( -name '*.c' -o -name '*.cc' -o -name '*.cpp' -o -name '*.h' -o -name '*.hpp' \) | sort)
 
 if [ "${#filesToFormat[@]}" -eq 0 ]; then
     echo "No source files found to format."

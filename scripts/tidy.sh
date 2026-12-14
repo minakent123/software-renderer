@@ -26,7 +26,7 @@ else
     declare -a files=()
     while IFS= read -r file; do
         files+=("${REPO_ROOT}/${file}")
-    done < <(cd "${REPO_ROOT}" && rg --files src -g '*.c' -g '*.cc' -g '*.cpp')
+    done < <(cd "${REPO_ROOT}" && find src -type f \( -name '*.c' -o -name '*.cc' -o -name '*.cpp' \) | sort)
 fi
 
 if [ "${#files[@]}" -eq 0 ]; then
