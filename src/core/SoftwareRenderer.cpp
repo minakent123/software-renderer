@@ -356,38 +356,21 @@ void DrawTriangleOutline(Surface& target, const Vertex& a, const Vertex& b, cons
     DrawLine(target, c.position.x, c.position.y, a.position.x, a.position.y, color);
 }
 
-}  // namespace
-
-void SoftwareRenderer::Render(Surface& target, double timeSeconds) const
+void DrawTriangle3(
+    Surface& target,
+    const Triangle3& localTriangle,
+    const Vector3& worldTranslation,
+    float rotationAngleRadians,
+    const Vector3& cameraPosition)
 {
-    target.ClearColor(PackRgba8(24, 28, 40, 255));
-    target.ClearDepth(1.0F);
-
-    const int width = target.GetWidth();
-    const int height = target.GetHeight();
-
-    if (width <= 0 || height <= 0) {
-        return;
-    }
-
-    const Triangle3 localTriangle = {
-        {{-0.40F, -0.45F, 0.0F}, 255.0F, 96.0F, 120.0F},
-        {{-0.55F, 0.40F, 0.0F}, 255.0F, 210.0F, 90.0F},
-        {{0.45F, 0.20F, 0.0F}, 120.0F, 240.0F, 255.0F},
-    };
-
-    const float rotationAngleRadians = static_cast<float>(timeSeconds);
     const Triangle3 rotatedTriangle = RotateAroundY(localTriangle, rotationAngleRadians);
-
-    const Vector3 worldTranslation = {0.15F, -0.10F, 2.0F};
     const Triangle3 worldTriangle = TranslateTriangle3(rotatedTriangle, worldTranslation);
-    const Vector3 cameraPosition = {0.0F, 0.0F, 0.0F};
     const Triangle3 viewTriangle = TransformToViewSpace(worldTriangle, cameraPosition);
 
     Vertex projectedA = {};
     Vertex projectedB = {};
     Vertex projectedC = {};
-    if (!TryProjectTriangleToScreen(viewTriangle, width, height, projectedA, projectedB, projectedC)) {
+    if (!TryProjectTriangleToScreen(viewTriangle, target.GetWidth(), target.GetHeight(), projectedA, projectedB, projectedC)) {
         return;
     }
 
@@ -403,6 +386,36 @@ void SoftwareRenderer::Render(Surface& target, double timeSeconds) const
     const uint32_t outlineColor = isFacingCamera ? PackRgba8(255, 245, 220, 255) : PackRgba8(72, 96, 156, 255);
     FillTriangle(target, projectedA, projectedB, projectedC);
     DrawTriangleOutline(target, projectedA, projectedB, projectedC, outlineColor);
+}
+
+}  // namespace
+
+void SoftwareRenderer::Render(Surface& target, double timeSeconds) const
+{
+    target.ClearColor(PackRgba8(24, 28, 40, 255));
+    target.ClearDepth(1.0F);
+
+    if (target.GetWidth() <= 0 || target.GetHeight() <= 0) {
+        return;
+    }
+
+    const Triangle3 nearTriangle = {
+        {{-0.40F, -0.45F, 0.0F}, 255.0F, 96.0F, 120.0F},
+        {{-0.55F, 0.40F, 0.0F}, 255.0F, 210.0F, 90.0F},
+        {{0.45F, 0.20F, 0.0F}, 120.0F, 240.0F, 255.0F},
+    };
+
+    const Triangle3 farTriangle = {
+        {{-0.65F, -0.50F, 0.0F}, 90.0F, 220.0F, 150.0F},
+        {{-0.15F, 0.55F, 0.0F}, 130.0F, 170.0F, 255.0F},
+        {{0.65F, -0.25F, 0.0F}, 255.0F, 190.0F, 80.0F},
+    };
+
+    const float rotationAngleRadians = static_cast<float>(timeSeconds);
+    const Vector3 cameraPosition = {0.0F, 0.0F, 0.0F};
+
+    DrawTriangle3(target, nearTriangle, {0.10F, -0.10F, 1.75F}, rotationAngleRadians, cameraPosition);
+    DrawTriangle3(target, farTriangle, {0.12F, -0.05F, 2.45F}, rotationAngleRadians, cameraPosition);
 }
 
 }  // namespace core
