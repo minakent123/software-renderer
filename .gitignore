@@ -45,6 +45,7 @@ build/
 tmp/
 screenshots/
 notes/
+.cache/
 
 # Keep checked-in prebuilt libraries.
 !prebuilt/
